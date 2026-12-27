@@ -304,8 +304,8 @@ class block_quiz_progress extends block_base {
 
         parent::get_required_javascript();
 
-        $PAGE->requires->jquery_plugin('jqplotjquery', 'local_vflibs');
-        $PAGE->requires->jquery_plugin('jqplot', 'local_vflibs');
+        $PAGE->requires->jquery_plugin('jqplotjquery', 'local_aplplot');
+        $PAGE->requires->jquery_plugin('jqplot', 'local_aplplot');
     }
 
 }
