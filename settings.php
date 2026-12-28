@@ -25,6 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die;
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configtext('block_quiz_progress/modules', get_string('blockquizprogressmodules', 'block_quiz_progress'),
                        get_string('configblockquizprogressmodules', 'block_quiz_progress'), 'quiz'));
