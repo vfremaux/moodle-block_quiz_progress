@@ -16,6 +16,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// Abusive PSR12 rule : adds useless spaces in string concatenation.
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
+// phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+
 /**
  * quiz progress block settings
  *
@@ -304,8 +308,8 @@ class block_quiz_progress extends block_base {
 
         parent::get_required_javascript();
 
-        $PAGE->requires->jquery_plugin('jqplotjquery', 'local_vflibs');
-        $PAGE->requires->jquery_plugin('jqplot', 'local_vflibs');
+        $PAGE->requires->jquery_plugin('jqplotjquery', 'local_aplplot');
+        $PAGE->requires->jquery_plugin('jqplot', 'local_aplplot');
     }
 
 }
