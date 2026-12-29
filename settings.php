@@ -18,7 +18,6 @@
  * quiz progress block settings
  *
  * @package    block_quiz_progress
- * @categroy   blocks
  * @copyright  2010 Valery Fremaux <valery.fremaux@gmail.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -30,6 +29,8 @@ defined('MOODLE_INTERNAL') || die;
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
 
 if ($ADMIN->fulltree) {
-    $settings->add(new admin_setting_configtext('block_quiz_progress/modules', get_string('blockquizprogressmodules', 'block_quiz_progress'),
-                       get_string('configblockquizprogressmodules', 'block_quiz_progress'), 'quiz'));
+    $key = 'block_quiz_progress/modules';
+    $label = get_string('blockquizprogressmodules', 'block_quiz_progress');
+    $desc = get_string('configblockquizprogressmodules', 'block_quiz_progress');
+    $settings->add(new admin_setting_configtext($key, $label, $desc, 'quiz'));
 }

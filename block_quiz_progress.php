@@ -14,42 +14,64 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Quiz progress block main class.
+ *
+ * @package    block_quiz_progress
+ * @copyright  2010 Valery Fremaux (valery.fremaux@gmail.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 defined('MOODLE_INTERNAL') || die();
 
 // Abusive PSR12 rule : adds useless spaces in string concatenation.
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceBefore
 // phpcs:disable PSR12.Operators.OperatorSpacing.NoSpaceAfter
+// phpcs:disable moodle.Commenting.ValidTags.Invalid
 
-/**
- * quiz progress block settings
- *
- * @package    block_quiz_progress
- * @category   blocks
- * @copyright  2010 Valery Fremaux (valery.fremaux@gmail.com)
- * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
 global $PAGE;
 
+/**
+ * Block quiz progress class.
+ * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ */
 class block_quiz_progress extends block_base {
 
-    function init() {
-        global $CFG, $PAGE;
+    /**
+     * Standard initialization.
+     */
+    public function init() {
 
         $this->title = get_string('blockname', 'block_quiz_progress');
     }
 
-    function applicable_formats() {
-        return array('course' => true, 'mod-quiz' => true);
+    /**
+     * Where the block can be added.
+     * @return array
+     */
+    public function applicable_formats() {
+        return ['course' => true, 'mod-quiz' => true];
     }
 
-    function has_config() {
+    /**
+     * Tells if the block has global settings.
+     * @return bool
+     */
+    public function has_config() {
         return true;
     }
 
-    function get_content() {
+    /**
+     * Block content.
+     * @return mixed
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     */
+    public function get_content() {
         global $USER, $CFG, $COURSE, $DB;
 
-        if ($this->content !== NULL) {
+        if ($this->content !== null) {
             return $this->content;
         }
 
@@ -65,9 +87,9 @@ class block_quiz_progress extends block_base {
             $this->config = new StdClass();
         }
 
-        // preconfigures the quiz type to default standard quiz
+        // Preconfigures the quiz type to default standard quiz.
         if (empty($this->config->quiztype)) {
-            $this->config->quiztype = $DB->get_field('modules', 'id', array('name' => 'quiz'));
+            $this->config->quiztype = $DB->get_field('modules', 'id', ['name' => 'quiz']);
             $this->instance_config_commit();
         }
 
@@ -81,39 +103,37 @@ class block_quiz_progress extends block_base {
             $this->instance_config_commit();
         }
 
-        if (empty($this->config->height)){
+        if (empty($this->config->height)) {
             $this->config->height = 350;
             $this->instance_config_commit();
         }
 
-        $quiztypename = $DB->get_field('modules', 'name', array('id' => $this->config->quiztype));
+        $quiztypename = $DB->get_field('modules', 'name', ['id' => $this->config->quiztype]);
 
         // Preconfigures the block if possible.
         if (empty($this->config->quizid)) {
             // How many instances do we have ?
-            $qinstances = $DB->count_records($quiztypename, array('course' => $COURSE->id));
-            if ($qinstances == 0){
-                $this->content->text .= '<span class="error">'.get_string('errornoquiz', 'block_quiz_progress'). '</span>';
+            $qinstances = $DB->count_records($quiztypename, ['course' => $COURSE->id]);
+            if ($qinstances == 0) {
+                $this->content->text .= '<span class="error">'.get_string('errornoquiz', 'block_quiz_progress').'</span>';
                 return $this->content;
-            } elseif ($qinstances == 1) {
-                $this->config->quizid = $DB->get_field($quiztypename, 'id', array('course' => $COURSE->id));
+            } else if ($qinstances == 1) {
+                $this->config->quizid = $DB->get_field($quiztypename, 'id', ['course' => $COURSE->id]);
                 $this->instance_config_commit();
             } else {
-                $this->content->text .= '<span class="error">'.get_string('errornoquizselected', 'block_quiz_progress'). '</span>';
+                $this->content->text .= '<span class="error">'.get_string('errornoquizselected', 'block_quiz_progress').'</span>';
                 return $this->content;
             }
         }
 
-        $context = context_block::instance($this->instance->id);
-        $cm = $DB->get_record('course_modules', array('module' => $this->config->quiztype, 'instance' => $this->config->quizid));
+        $cm = $DB->get_record('course_modules', ['module' => $this->config->quiztype, 'instance' => $this->config->quizid]);
         if (!$cm) {
             $this->content->text = get_string('errornonexistantcoursemodule', 'block_quiz_progress');
             return $this->content;
         }
-        $modcontext = context_module::instance($cm->id);
 
         // Get the quiz record.
-        $quiz = $DB->get_record($quiztypename, array('id' => $this->config->quizid));
+        $quiz = $DB->get_record($quiztypename, ['id' => $this->config->quizid]);
         if (empty($quiz)) {
             $this->content->text = get_string('erroremptyquizrecord', 'block_quiz_progress');
             return $this->content;
@@ -125,7 +145,10 @@ class block_quiz_progress extends block_base {
         }
 
         // Get the grades for this quiz.
-        $attemptgrades = $DB->get_records_select($quiztypename.'_attempts', " {$quiztypename} = ? AND timefinish != 0 AND userid = ? ", array($this->config->quizid, $USER->id), 'timefinish ASC', 'id, sumgrades, timefinish');
+        $select = " {$quiztypename} = ? AND timefinish != 0 AND userid = ? ";
+        $params = [$this->config->quizid, $USER->id];
+        $fields = 'id, sumgrades, timefinish';
+        $attemptgrades = $DB->get_records_select($quiztypename.'_attempts', $select, $params, 'timefinish ASC', $fields);
 
         if (empty($attemptgrades)) {
             // No grades, sorry.
@@ -134,19 +157,20 @@ class block_quiz_progress extends block_base {
             return $this->content;
         }
 
-        $data = array();
+        $data = [];
         foreach ($attemptgrades as $attemptgrade) {
             // Take grades ranged to 100.
             $data[$attemptgrade->timefinish] = $attemptgrade->sumgrades / $quiz->sumgrades * 100;
         }
 
-        $dataset = array();
-        if (!empty($data)){
+        $dataset = [];
+        if (!empty($data)) {
             $dataset[0] = array_keys($data);
             $dataset[1] = array_values($data);
         }
 
-        $this->content->text .= "<link rel=\"stylesheet\" type=\"text/css\" href=\"{$CFG->wwwroot}/blocks/quiz_progress/js/jqplot/jquery.jqplot.css\" />";
+        $this->content->text .= "<link rel=\"stylesheet\" type=\"text/css\" ";
+        $this->content->text .= "href=\"{$CFG->wwwroot}/blocks/quiz_progress/js/jqplot/jquery.jqplot.css\" />";
         $this->content->text .= "
         <style type=\"text/css\" media=\"screen\">
         .jqplot-axis {
@@ -160,23 +184,49 @@ class block_quiz_progress extends block_base {
         </style>";
 
         if ($this->config->graphtype == 'time') {
-            $this->jqplot_print_timecurve_graph($this->content, $dataset, get_string('quizprogress', 'block_quiz_progress'), 'quizprogress_'.$this->config->quizid, $this->config->width, $this->config->height);
+            $this->jqplot_print_timecurve_graph(
+                $this->content,
+                $dataset,
+                get_string('quizprogress', 'block_quiz_progress'),
+                'quizprogress_'.$this->config->quizid,
+                $this->config->width,
+                $this->config->height
+            );
         } else {
-            $this->jqplot_print_bargraph($this->content, $dataset, get_string('quizprogress', 'block_quiz_progress'), 'quizprogress_'.$this->config->quizid, $this->config->width, $this->config->height);
+            $this->jqplot_print_bargraph(
+                $this->content,
+                $dataset,
+                get_string('quizprogress', 'block_quiz_progress'),
+                'quizprogress_'.$this->config->quizid,
+                $this->config->width,
+                $this->config->height
+            );
         }
 
         return $this->content;
     }
 
-    function instance_allow_multiple() {
+    /**
+     * Tells if several instances are allowed on a page.
+     * @return bool
+     */
+    public function instance_allow_multiple() {
         return true;
     }
 
-    function print_jqplot_rawline(&$data, $varname, $return = false, $xfactor = 1) {
+    /**
+     * Print jqplot rawline.
+     * @param object $data
+     * @param string $varname
+     * @param mixed $return
+     * @param mixed $xfactor
+     * @return mixed
+     */
+    public function print_jqplot_rawline(&$data, $varname, $return = false, $xfactor = 1) {
         $str = "$varname = ";
 
         foreach ($data as $x => $y) {
-            $points[] = "[".($x*$xfactor).",$y]";
+            $points[] = "[".($x * $xfactor).",$y]";
         }
         $str .= '['.implode(',', $points).']';
         $str .= ';';
@@ -186,7 +236,14 @@ class block_quiz_progress extends block_base {
         return $str;
     }
 
-    function print_jqplot_barline(&$data, $varname, $return = false) {
+    /**
+     * Print jqplot barline.
+     * @param object $data
+     * @param string $varname
+     * @param mixed $return
+     * @return mixed
+     */
+    public function print_jqplot_barline(&$data, $varname, $return = false) {
 
         $str = "$varname = ";
 
@@ -203,29 +260,37 @@ class block_quiz_progress extends block_base {
         return $str;
     }
 
-    function jqplot_print_timecurve_graph(&$content, &$data, $title, $htmlid, $plotwidth = 550, $plotheight = 350) {
+    /**
+     * Jqplot print timecurve graph.
+     * @param mixed $content
+     * @param object $data
+     * @param string $title
+     * @param int $htmlid
+     * @param mixed $plotwidth
+     * @param mixed $plotheight
+     */
+    public function jqplot_print_timecurve_graph(&$content, &$data, $title, $htmlid, $plotwidth = 550, $plotheight = 350) {
         global $PLOTID;
         static $instance = 0;
 
         $htmlid = $htmlid.'_'.$instance;
         $instance++;
 
-        $content->text .= '<div id="'.$htmlid.'" style="margin-top:20px; margin-left:20px; width:'.$plotwidth.'px; height:'.$plotheight.'px;"></div>';
+        $style = 'margin-top:20px; margin-left:20px; width:'.$plotwidth.'px; height:'.$plotheight.'px;';
+        $content->text .= '<div id="'.$htmlid.'" style="'.$style.'"></div>';
         $content->text .= '<script type="text/javascript">';
 
         $title = addslashes($title);
 
-        // make curves from each x, yi pair and print them to Javscript
+        // Make curves from each x, yi pair and print them to Javscript.
         $xserie = $data[0];
-        $varset = array();
-        for ($i = 1 ; $i < count($data) ; $i++) {
+        $seriescount = count($data);
+        for ($i = 1; $i < $seriescount; $i++) {
             $yserie = $data[$i];
             $curvedata = array_combine($xserie, $yserie);
             $content->text .= $this->print_jqplot_rawline($curvedata, 'data'.$PLOTID.'_'.$i, true, 1000);
-            $content->text .="\n";
-            $varset[] = 'data'.$i;
+            $content->text .= "\n";
         }
-        $varsetlist = implode(',', $varset);
 
         $content->text .= "
             $.jqplot.config.enablePlugins = true;
@@ -233,8 +298,8 @@ class block_quiz_progress extends block_base {
             yticks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
             plot{$PLOTID}_{$instance} = $.jqplot(
-                '{$htmlid}', 
-                [data{$PLOTID}_1], 
+                '{$htmlid}',
+                [data{$PLOTID}_1],
                 {
                     title: '{$title}',
                     axes: {
@@ -256,20 +321,30 @@ class block_quiz_progress extends block_base {
         $PLOTID++;
     }
 
-    function jqplot_print_bargraph(&$content, &$data, $title, $htmlid, $plotwidth = 550, $plotheigth = 350) {
+    /**
+     * Jqplot print bargraph.
+     * @param mixed $content
+     * @param object $data
+     * @param string $title
+     * @param int $htmlid
+     * @param mixed $plotwidth
+     * @param mixed $plotheigth
+     */
+    public function jqplot_print_bargraph(&$content, &$data, $title, $htmlid, $plotwidth = 550, $plotheigth = 350) {
         global $PLOTID;
         static $instance = 0;
 
         $htmlid = $htmlid.'_'.$instance;
         $instance++;
 
-        $content->text .= "<center><div id=\"$htmlid\" style=\"margin-top:20px; margin-left:20px; width:{$plotwidth}px; height:{$plotheigth}px;\"></div></center>";
+        $style = "margin-top:20px; margin-left:20px; width:{$plotwidth}px; height:{$plotheigth}px;";
+        $content->text .= "<center><div id=\"$htmlid\" style=\"$style\"></div></center>";
         $content->text .= "<script type=\"text/javascript\">\n";
 
         $curvedata = $data[1];
         $content->text .= $this->print_jqplot_barline($curvedata, 'data'.$PLOTID.'_1', true);
 
-        $labels = array();
+        $labels = [];
         foreach ($data[0] as $datum) {
             $labels[] = userdate($datum);
         }
@@ -283,10 +358,10 @@ class block_quiz_progress extends block_base {
             yticks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
             plot{$PLOTID}_{$instance} = $.jqplot(
-                '{$htmlid}', 
-                [data{$PLOTID}_1], 
+                '{$htmlid}',
+                [data{$PLOTID}_1],
                 {
-                    title:'{$title}',    
+                    title:'{$title}',
                     seriesDefaults: {renderer: $.jqplot.BarRenderer},
                     series:[
                         {pointLabels:{labels:[$labellist]}}
@@ -303,8 +378,11 @@ class block_quiz_progress extends block_base {
          $PLOTID++;
     }
 
+    /**
+     * Get required javascript.
+     */
     public function get_required_javascript() {
-        global $CFG, $PAGE;
+        global $PAGE;
 
         parent::get_required_javascript();
 

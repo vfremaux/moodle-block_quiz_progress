@@ -37,4 +37,4 @@ $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = ['local_aplplot' => 2026010100];
 
 // Non moodle attributes.
-$plugin->codeincrement = '4.5.0001';
+$plugin->codeincrement = '4.5.0003';
