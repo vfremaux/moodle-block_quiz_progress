@@ -94,6 +94,5 @@ class block_quiz_progress_edit_form extends block_edit_form {
 
         $mform->addElement('text', 'config_height', get_string('height', 'block_quiz_progress'), ['size' => '4']);
         $mform->setType('config_height', PARAM_INT);
-
     }
 }

@@ -36,7 +36,6 @@ global $PAGE;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
  */
 class block_quiz_progress extends block_base {
-
     /**
      * Standard initialization.
      */
@@ -75,7 +74,7 @@ class block_quiz_progress extends block_base {
             return $this->content;
         }
 
-        $this->content = new stdClass;
+        $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
 
@@ -389,5 +388,4 @@ class block_quiz_progress extends block_base {
         $PAGE->requires->jquery_plugin('jqplotjquery', 'local_aplplot');
         $PAGE->requires->jquery_plugin('jqplot', 'local_aplplot');
     }
-
 }
